@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Commandes Fromagerie Grange</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fromagerie">
+<style>body{margin:0}[hidden]{display:none!important}
+#login{position:fixed;inset:0;z-index:50;background:var(--card,#fff);color:var(--fg,#222);display:flex;align-items:center;justify-content:center;padding:24px}
+#login>div{width:100%;max-width:340px;display:grid;gap:12px;text-align:center}#lf{display:grid;gap:12px;text-align:left}
+#login img{width:120px;margin:auto}#logout{display:block;margin:24px auto}</style>
+</head><body>
+<title>Commandes Fromagerie Grange</title>
+<meta name="claude:search" content="Application de gestion des commandes d'une fromagerie. On saisit les commandes, on suit les retraits par date et heure et on voit les quantités à préparer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+/* une colonne, gros boutons : usage au comptoir sur téléphone ou tablette */
+:root{--bg:#f7f5ee;--card:#fff;--fg:#14231b;--mut:#5d6b62;--line:#dcd8c8;--brand:#04200f;--gold:#c9a04a;--on:#faf0dc;--bad:#a8321f;--ok:#1f6b3a;--f:Inter,system-ui,sans-serif;--h:"Libre Caslon Text",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1510;--card:#15221a;--fg:#f1ead8;--mut:#a3b0a6;--line:#2c3d32;--brand:#04200f;--bad:#ff8d78;--ok:#7fd29a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1510;--card:#15221a;--fg:#f1ead8;--mut:#a3b0a6;--line:#2c3d32;--brand:#04200f;--bad:#ff8d78;--ok:#7fd29a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
+*{box-sizing:border-box}
+header,main,nav{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--brand);color:var(--on);display:flex;gap:12px;align-items:center;padding-block:12px;border-bottom:3px solid var(--gold)}
+header img{width:64px;height:64px}
+h1{font:700 20px var(--h);margin:0}h2{font:700 18px var(--h);margin:20px 0 8px}
+nav{display:flex;gap:8px;padding-block:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brand);z-index:10}
+nav{flex-wrap:wrap}nav button{flex:1;padding:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal button{width:100%;min-height:52px;padding:2px;line-height:1.2}.cal button small{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:18px}.cal .tag{padding:0 4px;min-width:16px}
+.tag{display:inline-block;color:#fff;border-radius:5px;padding:2px 8px;font-size:13px;font-weight:600}.legend{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.cal button.now{border:2px solid var(--gold)}.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px}.mhead h2{margin:0;text-align:center}.mhead h2::first-letter{text-transform:uppercase}.modes{display:flex;gap:6px;margin-top:12px}.modes button{flex:1}
+header button{margin-left:auto;background:transparent;color:var(--on);border-color:var(--gold);min-height:40px;font-size:14px}
+input[type=checkbox]{width:24px;min-height:24px;vertical-align:middle;margin-right:6px}
+details{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:0 12px 12px;background:var(--card)}summary{padding:12px 0;font-weight:600;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+main{max-width:720px;margin:auto;padding-block:4px 40px}
+button,input,select,textarea{font:inherit;color:inherit;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;width:100%;min-width:0}
+button{cursor:pointer;font-weight:600;width:auto}
+button.on,button.go{background:var(--brand);color:var(--on);border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+label[hidden]{display:none}label{display:block;font-size:14px;color:var(--mut);margin-top:10px}label input,label textarea{color:var(--fg)}
+.two,.row,.it{display:grid;gap:8px}.two{grid-template-columns:1fr 1fr}
+.it{grid-template-columns:1fr 70px 82px 46px;margin-bottom:8px}.it button{padding:0}
+.row{display:flex;flex-wrap:wrap;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.time{font:700 22px var(--h);font-variant-numeric:tabular-nums}
+.pill{font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.mut{color:var(--mut)}
+ul{margin:6px 0;padding-left:20px}p{margin:4px 0;overflow-wrap:anywhere}
+#msg{font-weight:600}
+dialog{width:min(92vw,360px);border:2px solid var(--gold);border-radius:12px;background:var(--card);color:var(--fg);padding:16px}dialog::backdrop{background:rgba(0,0,0,.55)}fieldset{border:1px solid var(--line);border-radius:8px;margin:10px 0 0;padding:4px 10px}legend{font-size:14px;color:var(--mut)}fieldset label.check{margin:0}.smstext{white-space:pre-line}button.del{color:var(--bad);border-color:var(--bad)}button.del.sure{background:var(--bad);color:var(--card)}.sms,#news,#today{border:1px solid var(--gold);border-radius:8px;padding:8px 10px;margin-top:8px;background:var(--card)}#today{font-weight:600;margin-bottom:8px}.hit{display:block;width:100%;text-align:left;margin-top:6px}.detail{white-space:pre-line}label.check{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:16px;min-height:46px}label.check input{width:24px;margin:0}
+</style>
+<header><img src="data:image/png;base64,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" alt="Logo Fromagerie Grange, depuis 1988"><div><h1>Commandes</h1><div>Retraits et préparation</div></div><button data-v="prods">Réglages</button></header>
+<nav><button data-v="list">Calendrier</button><button data-v="form">+ Saisir une commande</button></nav>
+<main><p id="msg" role="status">Chargement…</p><div id="news" role="status" hidden></div><p id="today" hidden></p><label id="filter">Lieu affiché<select id="place"></select></label><section id="view"></section></main>
+<dialog id="pop" aria-labelledby="popwho"><p><strong id="popwho"></strong></p><label>Prix de la commande en €<input id="popin" inputmode="decimal" autocomplete="off"></label><p id="poperr" class="bad" role="alert"></p><div class="row"><button class="go" data-popok>Valider : commande prête</button><button data-popno>Annuler</button></div></dialog>
+<div id="login" hidden><div><img src="icon-192.png" alt="Fromagerie Grange"><form id="lf"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Se connecter</button></form><p id="lerr" role="alert"></p></div></div>
+<button type="button" id="logout" hidden>Se déconnecter</button>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>// Remplace la base de Claude par Supabase, avec connexion de l'équipe
+(()=>{
+const URL_="https://ptdclpvfdywynxymyjyt.supabase.co",KEY="sb_publishable_3R1ybUsyNbNYg5eu9W-GxA_rv7HcI31";
+const box=document.getElementById("login"),form=document.getElementById("lf"),msg=document.getElementById("lerr");
+let ready;const db=new Promise(r=>ready=r);
+window.claude={use:()=>db};
+if(!window.supabase){box.hidden=false;form.hidden=true;msg.textContent="Connexion impossible. Vérifiez internet puis rouvrez l'application.";return}
+const sb=window.supabase.createClient(URL_,KEY);
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const snap=(id,data)=>({id,exists:data!==undefined,data:()=>data,metadata:{fromCache:false}});
+async function list(coll){let all=[];for(let from=0;;from+=1000){const d=ok(await sb.from("docs").select("id,data").eq("coll",coll).order("id").range(from,from+999));all=all.concat(d);if(d.length<1000)return all}}
+const watchers=new Set();const refresh=()=>watchers.forEach(f=>f());
+function watch(load,next,error){let seq=0,last;const run=async()=>{const n=++seq;try{const [key,val]=await load();if(n===seq&&key!==last){last=key;next(val)}}catch(e){if(n===seq&&error){last=undefined;error(e)}}};watchers.add(run);run();return()=>watchers.delete(run)}
+const toQuery=rows=>({docs:rows.map(r=>snap(r.id,r.data)),metadata:{fromCache:false}});
+function doc(coll,id){return{
+ async set(data){ok(await sb.from("docs").upsert({coll,id,data}));refresh()},
+ async update(data){ok(await sb.rpc("merge_doc",{p_coll:coll,p_id:id,p_data:data}));refresh()},
+ async delete(){ok(await sb.from("docs").delete().eq("coll",coll).eq("id",id));refresh()},
+ async acquire({holder,ttlMs}){return{acquired:ok(await sb.rpc("acquire_lease",{p_name:coll+"/"+id,p_holder:holder,p_ttl_ms:ttlMs}))}},
+ onSnapshot(next,error){return watch(async()=>{const d=ok(await sb.from("docs").select("data").eq("coll",coll).eq("id",id));const v=d[0]?.data;return[JSON.stringify(v??null),snap(id,v)]},next,error)}}}
+const api={
+ doc:p=>doc(...p.split("/")),
+ collection:coll=>({doc:id=>doc(coll,id),
+  async get(){return toQuery(await list(coll))},
+  onSnapshot(next,error){return watch(async()=>{const d=await list(coll);return[JSON.stringify(d),toQuery(d)]},next,error)}})};
+let started=false;
+async function start(){
+ const {data,error}=await sb.rpc("is_member");
+ if(error){box.hidden=false;form.hidden=false;msg.textContent="Connexion impossible. Vérifiez internet et réessayez.";return}
+ if(!data){await sb.auth.signOut();box.hidden=false;form.hidden=false;msg.textContent="Ce compte n'est pas autorisé.";return}
+ box.hidden=true;document.getElementById("logout").hidden=false;
+ if(started)return;started=true;
+ sb.channel("docs").on("postgres_changes",{event:"*",schema:"public",table:"docs"},refresh).subscribe();
+ setInterval(()=>{if(!document.hidden)refresh()},20000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+ addEventListener("online",refresh);
+ ready(api)}
+form.addEventListener("submit",async e=>{e.preventDefault();e.stopPropagation();msg.textContent="Connexion…";
+ const {error}=await sb.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
+ if(error){msg.textContent="E-mail ou mot de passe incorrect, ou pas de réseau.";return}
+ form.reset();msg.textContent="";start()});
+document.getElementById("logout").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+sb.auth.getSession().then(({data})=>{if(data.session)start();else{box.hidden=false;form.hidden=false}});
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date()),shift=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>new Date(s+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const short=s=>new Date(s+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+const monday=s=>shift(s,-((new Date(s+"T12:00").getDay()+6)%7));
+const low=x=>String(x||"").trim().toLowerCase();
+const stamp=()=>new Date().toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const ST={attente:"À préparer",prete:"Prête",retiree:"Prête",annulee:"Annulée"};
+let db=null,orders=[],view="list",mode="day",day=today(),query="",edit=null,armed=null,ready=false,openLate=false;
+let settings={max:5,markets:[]},place="",setOk=false,own=new Set();
+try{place=localStorage.getItem("lieu")||""}catch(e){}
+const savePlace=()=>{try{localStorage.setItem("lieu",place)}catch(e){}};
+const say=(t,bad)=>{const m=$("#msg");m.textContent=t;m.className=bad?"bad":"ok";m.hidden=!t};
+const done=o=>o.status==="prete"||o.status==="retiree";
+const byTime=(a,b)=>a.date.localeCompare(b.date)||String(a.place).localeCompare(String(b.place))||a.num-b.num;
+const SHOPS=["Boutique Saint-Martin-la-Plaine","Boutique Montagny"];
+const BASE=["Marché Communay","Marché Saint Genis Laval","Marché Brignais"];
+const COLORS=["#1f5fbf","#b3401f","#7b3fa0","#0f766e","#8a5a00","#be185d","#4d7c0f","#475569"];
+const markets=()=>[...BASE,...settings.markets.filter(n=>!BASE.some(b=>low(b)===low(n)))];
+const places=()=>[...SHOPS,...markets()];
+const color=p=>{const i=places().indexOf(p);return i<0?"#555":COLORS[i%COLORS.length]};
+const tag=(p,t)=>`<span class="tag" style="background:${color(p)}">${esc(t)}</span>`;
+const here=o=>!place||o.place===place;
+const opts=sel=>{const g=(t,l)=>`<optgroup label="${t}">${l.map(n=>`<option value="${esc(n)}" ${n===sel?"selected":""}>${esc(n)}</option>`).join("")}</optgroup>`;
+ return g("Boutiques",SHOPS)+g("Marchés",[...new Set([...markets(),...(sel&&!SHOPS.includes(sel)?[sel]:[])])])};
+function placeMenu(){$("#place").innerHTML=`<option value="">Tous les lieux</option>`+opts(place)}
+async function saveSettings(next){if(db){if(!setOk)throw new Error("wait");await db.doc("meta/reglages").update(next).catch(()=>db.doc("meta/reglages").set(next))}settings={...settings,...next};placeMenu()}
+async function addMarket(n){const x=places().find(p=>low(p)===low(n));if(x)return x;await saveSettings({max:settings.max,markets:[...settings.markets,n]});return n}
+const full=o=>[o.name,o.first].filter(Boolean).join(" ");
+const ckey=o=>low(full(o))+"|"+String(o.phone||"").replace(/\D/g,"");
+function clients(){const m=new Map();[...orders].filter(o=>!o.noClient).sort(byTime).forEach(o=>m.set(ckey(o),o));return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,"fr")||full(a).localeCompare(full(b),"fr"))}
+const items=o=>(o.items||[]).map(i=>i.q+" "+i.u+" "+i.p);
+
+const EXTRAS=[["petit","Petit plateau"],["grand","Grand plateau"],["decoupe","Découpe"]];
+const chosen=o=>EXTRAS.filter(x=>(o.extras||[]).includes(x[0]));
+const atPlace=p=>!p?"à la fromagerie":p.replace(/^Boutique /,"à la boutique ").replace(/^Marché /,"au marché ").replace(/^(?!à |au )/,"à ");
+const sms=o=>`Bonjour ${full(o)}, votre commande n°${o.num} sera prête le ${nice(o.date)} ${atPlace(o.place)}. Lors du retrait, merci de bien vouloir indiquer votre numéro de commande. Ceci est un message automatique, nous vous prions de ne pas y répondre.\nL’équipe de la Fromagerie GRANGE`;
+const num=x=>Number(String(x||"").replace(",","."))||0;
+const euro=n=>n.toFixed(2).replace(".",",")+" €";
+const totalOf=o=>num(o.price);
+function card(o){
+ const sel=chosen(o);
+ const late=o.status==="attente"&&o.date<today();
+ const next=o.status==="attente"?["prete","Marquer prête"]:null;
+ const detail=[...items(o),o.note].filter(Boolean).join("\n");
+ return `<article class="card"><div class="top"><strong>Commande n° ${esc(o.num)}</strong><span class="pill ${done(o)?"ok":""}">${ST[o.status]||""}</span></div>
+ <p>${tag(o.place,o.place||"Lieu non précisé")}</p>
+ <p><strong>${esc(full(o))}</strong></p>${o.phone?`<p>Tél. ${esc(o.phone)}</p>`:""}
+ ${late?'<p class="bad"><strong>Date de retrait dépassée</strong></p>':""}
+ ${o.platter?"<p><strong>Plateau de fromages</strong></p>":""}${sel.length?`<p><strong>${sel.map(x=>x[1]).join(", ")}</strong></p>`:""}${detail?`<p class="detail">${esc(detail)}</p>`:""}
+ ${num(o.price)?`<p><strong>Prix : ${euro(totalOf(o))}</strong></p>`:""}
+ ${o.call&&o.status==="prete"?'<p class="bad"><strong>Client à prévenir</strong></p>':""}
+ ${o.status==="prete"?`<div class="sms"><p class="smstext">${esc(sms(o))}</p><div class="row"><button data-copy="sms">Copier le SMS</button>${o.phone?`<button data-copy="tel" data-tel="${esc(o.phone)}">Copier le numéro</button>`:""}</div></div>`:""}
+ <div class="row">${next?`<button class="go" data-st="${next[0]}" data-id="${esc(o.id)}">${next[1]}</button>`:""}${o.call&&o.status==="prete"?`<button data-called="${esc(o.id)}">Client prévenu</button>`:""}<button data-edit="${esc(o.id)}">Modifier</button>
+ ${o.status==="attente"?"":`<button data-st="attente" data-id="${esc(o.id)}">Remettre à préparer</button>`}<button class="del" data-del="${esc(o.id)}">Supprimer</button></div></article>`}
+
+const dated=l=>l.map(o=>`<h2>${esc(nice(o.date))}</h2>`+card(o)).join("");
+function cards(){
+ armed=null;todayCount();
+ const q=low(query);
+ if(q){const l=orders.filter(o=>low(full(o)+" "+o.name+" "+(o.first||"")+" "+o.phone+" "+o.num).includes(q)).sort(byTime);return `<h2>${l.length} résultat(s)</h2>`+dated(l)}
+ const shown=orders.filter(here),on=d=>shown.filter(o=>o.date===d).sort(byTime),active=l=>l.filter(o=>o.status!=="annulee");
+ const y=+day.slice(0,4),m=+day.slice(5,7),late=shown.filter(o=>o.status==="attente"&&o.date<today()).sort(byTime);
+ const title=mode==="day"?nice(day):mode==="week"?"Du "+short(monday(day))+" au "+short(shift(monday(day),6)):new Date(y,m-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+ let h=(late.length?`<details id="late" ${openLate?"open":""}><summary class="bad">En retard (${late.length})</summary>${dated(late)}</details>`:"")
+ +`<div class="modes">${[["day","Jour"],["week","Semaine"],["month","Mois"]].map(([k,t])=>`<button data-mode="${k}" class="${mode===k?"on":""}" aria-pressed="${mode===k}">${t}</button>`).join("")}</div>
+ <div class="mhead"><button data-move="-1" aria-label="Précédent">‹</button><h2>${esc(title)}</h2><button data-move="1" aria-label="Suivant">›</button></div>
+ <div class="legend">${places().filter(p=>!place||p===place).map(p=>tag(p,p)).join("")}</div>`;
+ if(mode==="week")return h+[0,1,2,3,4,5,6].map(i=>shift(monday(day),i)).map(d=>`<h2>${esc(nice(d))} (${active(on(d)).length})</h2>`+on(d).map(card).join("")).join("");
+ if(mode==="month"){const first=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate();
+  h+=`<div class="cal">${["L","M","M","J","V","S","D"].map(d=>`<span class="mut">${d}</span>`).join("")}${"<span></span>".repeat(first)}`;
+  for(let i=1;i<=len;i++){const d=day.slice(0,8)+String(i).padStart(2,"0"),l=active(on(d)),by={};l.forEach(o=>by[o.place||""]=(by[o.place||""]||0)+1);
+   h+=`<button data-day="${d}" class="${d===day?"on":d===today()?"now":""}" aria-label="${esc(nice(d))}, ${l.length} commande(s)">${i}<small>${Object.entries(by).map(([p,c])=>tag(p,c)).join("")}</small></button>`}
+  h+=`</div><h2>${esc(nice(day))}</h2>`}
+ return h+(on(day).map(card).join("")||`<p class="mut">${ready?"Aucune commande.":""}</p>`)}
+
+let clientQuery="",openClient=null;
+function fiche(c){const k=ckey(c),l=orders.filter(o=>!o.noClient&&done(o)&&ckey(o)===k),sum=l.reduce((a,o)=>a+totalOf(o),0);
+ return `<p>NOM Prénom : <strong>${esc(full(c))}</strong></p><p>Téléphone : <strong>${esc(c.phone||"non renseigné")}</strong></p><p>Nombre de commandes : <strong>${l.length}</strong></p><p>Prix total des commandes : <strong>${euro(sum)}</strong></p>
+ <button class="del" data-cdel="${esc(c.id)}">Supprimer la fiche</button>`}
+function clist(){const box=$("#clist");if(!box)return;armed=null;const q=low(clientQuery),l=clients().filter(c=>low(full(c)+" "+c.phone).includes(q));
+ box.innerHTML=l.map(c=>{const k=ckey(c),on=openClient===k;return `<div class="card"><button class="hit" data-cshow="${esc(c.id)}" aria-expanded="${on}">${esc(full(c))}${c.phone?" – "+esc(c.phone):""}</button>${on?fiche(c):""}</div>`}).join("")||'<p class="mut">Aucune fiche client.</p>'}
+async function removeClient(id){const c=orders.find(x=>x.id===id);if(!c)return;const k=ckey(c);
+ try{for(const o of orders.filter(o=>ckey(o)===k&&!o.noClient))await save(o.id,{noClient:true},true);clist();say("Fiche de "+full(c)+" supprimée")}catch(e){say("Suppression impossible. Réessayez.",true)}}
+function mlist(){$("#mlist").innerHTML=BASE.map(n=>`<div class="card">${tag(n,n)}</div>`).join("")+settings.markets.map((n,i)=>BASE.some(b=>low(b)===low(n))?"":`<div class="card top">${tag(n,n)}<button data-mdel="${i}">Retirer</button></div>`).join("")}
+
+function render(){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+ $("#filter").hidden=view!=="list";if(view!=="list")$("#today").hidden=true;
+ const v=$("#view");
+ if(view==="list")v.innerHTML=`<input id="q" type="search" placeholder="Chercher un nom, un téléphone, un numéro" aria-label="Chercher" value="${esc(query)}"><div id="cards">${cards()}</div>`;
+ else if(view==="prods"){v.innerHTML=`<h2>Marchés</h2><form id="mf" novalidate><label>Lieu du marché<input name="market" autocomplete="off"></label><div class="row"><button class="go">Ajouter le marché</button></div><p id="merr" class="bad" role="alert"></p></form><div id="mlist"></div><h2>Fiches clients</h2><input id="cq" type="search" placeholder="Chercher un nom ou un téléphone" aria-label="Chercher une fiche client"><div id="clist"></div>`;clientQuery="";openClient=null;mlist();clist()}
+ else form()}
+
+function form(){
+ const o=edit?{...edit,name:full(edit)}:{place,name:"",phone:"",date:shift(today(),1),note:""};
+ const f=(l,n,t,x="")=>`<label>${l}<input name="${n}" type="${t}" value="${esc(o[n])}" ${x}></label>`;
+ $("#view").innerHTML=`<form id="f" novalidate><h2 id="numero" aria-live="polite"></h2>${edit?'<p class="mut">Modification</p>':""}
+ <label>Rechercher un client<input id="cli" type="search" placeholder="Nom ou téléphone" autocomplete="off"></label><div id="found"></div>
+ ${f("NOM Prénom","name","text",'autocomplete="off"')}${f("Téléphone","phone","tel",'autocomplete="off"')}
+ <fieldset><legend>Lieu de retrait</legend>${[...new Set([...places(),...(o.place?[o.place]:[])])].map(p=>`<label class="check"><input type="checkbox" name="place" value="${esc(p)}" ${p===o.place?"checked":""}> ${tag(p,p)}</label>`).join("")}<label class="check"><input type="checkbox" name="place" value="+"> Ajouter un marché</label></fieldset><label id="newm" hidden>Nom du nouveau marché<input name="market" autocomplete="off"></label>
+ ${f("Date de retrait","date","date")}
+ ${EXTRAS.map(([k,t])=>`<label class="check"><input type="checkbox" name="extra" value="${k}" ${(o.extras||[]).includes(k)?"checked":""}> ${t}</label>`).join("")}
+ <label>Détail de la commande<textarea name="note" rows="3">${esc([o.platter?"Plateau de fromages":"",...items(o),o.note].filter(Boolean).join("\n"))}</textarea></label>
+ <label>Prix de la commande en € (facultatif)<input name="price" inputmode="decimal" autocomplete="off" value="${esc(o.price)}"></label>
+ <p id="err" class="bad" role="alert"></p><div class="row"><button class="go" id="save">Enregistrer la commande</button><button type="button" data-v="list">Annuler</button></div></form>`;
+ hints()}
+const picked=()=>$('#f input[name="place"]:checked')?.value||"";
+function showNum(){const el=$("#f").elements,at=picked()==="+"?el.market.value.trim():picked(),date=el.date.value;let n="";
+ if(edit&&edit.place===at&&date&&monday(edit.date)===monday(date))n=edit.num;
+ else if(at&&date){n=freeNum(orders,at,date)}
+ $("#numero").textContent=n?"Commande n° "+n:"Commande n° … (choisissez le lieu)"}
+function hints(){if($("#f"))showNum()}
+
+const plain=x=>low(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function findClients(text){const q=plain(text),n=q.replace(/\D/g,""),box=$("#found");
+ if(!q){box.innerHTML="";return}
+ const l=clients().filter(c=>[full(c),c.name+" "+(c.first||"")].some(x=>plain(x).includes(q))||(n&&!/[a-z]/.test(q)&&String(c.phone).replace(/\D/g,"").includes(n))).slice(0,8);
+ box.innerHTML=l.map(c=>`<button type="button" class="hit" data-client="${esc(c.id)}">${esc(full(c))}${c.phone?" – "+esc(c.phone):""}</button>`).join("")||'<p class="mut">Aucun client trouvé : remplissez le nom ci-dessous.</p>'}
+
+let news=[],known=null;
+function showNews(){const box=$("#news");box.hidden=!news.length;box.innerHTML=news.map(t=>`<p><strong>${esc(t)}</strong></p>`).join("")+(news.length?"<button data-seen>Vu</button>":"")}
+function todayCount(){const el=$("#today"),n=orders.filter(o=>here(o)&&o.date===today()&&o.status==="attente").length;el.hidden=!ready;el.textContent="Aujourd’hui : "+n+" commande(s) à préparer"+(place?" à "+place:"")}
+// signale les commandes ajoutées depuis un autre appareil pendant que l'application est ouverte
+function watchNew(){if(!known){known=new Set(orders.map(o=>o.id));return}
+ for(const o of orders)if(!known.has(o.id)){known.add(o.id);if(!own.has(o.id))news.push("Une commande pour "+(o.place||"lieu non précisé")+" et le "+nice(o.date)+" a été ajoutée.")}
+ showNews()}
+
+// numéro : suit l'ordre de prise de commande, par lieu et par semaine de retrait
+function freeNum(list,at,date){return 1+Math.max(0,...list.filter(o=>o.place===at&&monday(o.date)===monday(date)).map(o=>+o.num||0))}
+async function nextNum(at,date){
+ if(!db)return freeNum(orders,at,date);
+ const ref=db.doc("meta/compteurs"),me=Math.random().toString(36).slice(2);
+ for(let i=0;i<10;i++){
+  if((await ref.acquire({holder:me,ttlMs:3000})).acquired){const s=await db.collection("commandes").get();return freeNum(s.docs.map(d=>d.data()),at,date)}
+  await new Promise(r=>setTimeout(r,500))}
+ throw new Error("busy")}
+async function save(id,data,merge){
+ if(db){const ref=db.collection("commandes").doc(id);await(merge?ref.update(data):ref.set(data));return}
+ const old=orders.find(x=>x.id===id);orders=[...orders.filter(x=>x.id!==id),{...(merge?old:{}),...data,id}]}
+async function patch(id,data,msg){try{await save(id,data,true);if(!db)render();say(msg)}catch(e){say("Modification non enregistrée. Réessayez.",true)}}
+async function remove(id){const o=orders.find(x=>x.id===id);if(!o)return;
+ try{if(db)await db.collection("commandes").doc(id).delete();else{orders=orders.filter(x=>x.id!==id);render()}say("Commande n° "+o.num+" de "+full(o)+" supprimée")}catch(e){say("Suppression impossible. Réessayez.",true)}}
+function setStatus(id,status){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ if(status==="prete")return askPrice(o);
+ const d={status,call:false};
+ patch(id,d,"Commande n° "+o.num+" : "+ST[status].toLowerCase())}
+let pricing=null;
+function askPrice(o){pricing=o.id;
+ $("#popwho").textContent="Commande n° "+o.num+" – "+full(o);
+ $("#popin").value=o.price||"";$("#poperr").textContent="";$("#pop").showModal();$("#popin").focus()}
+function confirmPrice(){const o=orders.find(x=>x.id===pricing),price=$("#popin").value.trim();
+ if(!/^\d+([.,]\d{1,2})?$/.test(price)){$("#poperr").textContent="Indiquez le prix, par exemple 24,50.";return}
+ $("#pop").close();if(o)patch(o.id,{status:"prete",call:true,price},"Commande n° "+o.num+" : prête")}
+const redraw=()=>{$("#cards").innerHTML=cards()};
+
+document.addEventListener("keydown",e=>{if(e.target.id==="popin"&&e.key==="Enter"){e.preventDefault();confirmPrice()}});
+document.addEventListener("toggle",e=>{if(e.target.id==="late")openLate=e.target.open},true);
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.v){view=d.v;edit=null;say("");render();scrollTo(0,0)}
+ else if(d.day){day=d.day;redraw()}
+ else if(d.mode){mode=d.mode;redraw()}
+ else if(d.move){const n=+d.move;if(mode==="month"){const k=iso(new Date(+day.slice(0,4),+day.slice(5,7)-1+n,1,12));day=today().slice(0,7)===k.slice(0,7)?today():k}else day=shift(day,mode==="week"?7*n:n);redraw()}
+ else if(d.client){const c=orders.find(x=>x.id===d.client),el=$("#f").elements;el.name.value=full(c);el.phone.value=c.phone;$("#cli").value="";findClients("")}
+ else if(d.copy){const el=b.closest(".sms").querySelector(".smstext"),text=d.copy==="tel"?d.tel:el.textContent;
+  (navigator.clipboard?.writeText(text)||Promise.reject()).then(()=>{b.textContent="Copié"},()=>{if(d.copy==="sms"){getSelection().selectAllChildren(el);b.textContent="Texte sélectionné : copiez-le"}else b.textContent="Copie impossible"})}
+ else if("seen" in d){news=[];showNews()}
+ else if("popok" in d)confirmPrice();
+ else if("popno" in d)$("#pop").close();
+ else if(d.st)setStatus(d.id,d.st);
+ else if(d.called)patch(d.called,{call:false},"Client prévenu");
+ else if(d.del){if(armed!==d.del){armed=d.del;b.textContent="Confirmer la suppression";b.classList.add("sure")}else{armed=null;remove(d.del)}}
+ else if(d.edit){edit=orders.find(x=>x.id===d.edit);view="form";render();scrollTo(0,0)}
+ else if(d.cshow){const k=ckey(orders.find(x=>x.id===d.cshow));openClient=openClient===k?null:k;clist()}
+ else if(d.cdel){if(armed!==d.cdel){armed=d.cdel;b.textContent="Confirmer la suppression";b.classList.add("sure")}else{armed=null;removeClient(d.cdel)}}
+ else if(d.mdel){const n=settings.markets[d.mdel];if(armed!=="m"+n){armed="m"+n;b.textContent="Confirmer"}else{armed=null;saveSettings({max:settings.max,markets:settings.markets.filter(x=>x!==n)}).then(()=>{if(place===n){place="";savePlace();placeMenu()}mlist()},()=>say("Retrait impossible. Réessayez.",true))}}});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="q"){query=t.value;redraw()}else if(t.id==="cq"){clientQuery=t.value;clist()}else if(t.id==="cli")findClients(t.value);else if(t.closest("#f"))hints()});
+document.addEventListener("change",async e=>{const t=e.target;
+ if(t.id==="place"){place=t.value;savePlace();redraw()}
+ else if(t.name==="place"){if(t.checked)document.querySelectorAll('#f input[name="place"]').forEach(x=>{if(x!==t)x.checked=false});$("#newm").hidden=picked()!=="+";hints()}});
+document.addEventListener("submit",async e=>{
+ e.preventDefault();if(document.activeElement?.id==="cli")return;const f=e.target,v=n=>f.elements[n].value.trim(),err=(id,t)=>{$(id).textContent=t};
+ if(f.id==="mf"){const n=v("market");if(!n)return err("#merr","Indiquez le lieu.");
+  try{await addMarket(n);f.reset();err("#merr","");mlist();say("Marché ajouté")}catch(x){err("#merr","Enregistrement impossible. Réessayez.")}return}
+ const extras=[...f.querySelectorAll("[name=extra]:checked")].map(x=>x.value);
+ const where=picked();
+ if(!where||(where==="+"&&!v("market")))return err("#err","Choisissez le lieu de retrait.");
+ if(!v("name")||!v("phone")||!v("date")||!v("note"))return err("#err","Remplissez le NOM Prénom, le téléphone, la date et le détail de la commande.");
+ if(v("price")&&!/^\d+([.,]\d{1,2})?$/.test(v("price")))return err("#err","Le prix doit être un nombre, par exemple 24,50.");
+ if(!ready)return err("#err","Les commandes ne sont pas encore chargées. Patientez un instant.");
+ const btn=$("#save");btn.disabled=true;
+ try{
+  const at=where==="+"?await addMarket(v("market")):where;
+  const base=edit?{...edit}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:"attente"};
+  if(!edit||edit.place!==at||monday(edit.date)!==monday(v("date")))base.num=await nextNum(at,v("date"));
+  const {id,...o}={...base,place:at,first:"",name:v("name"),phone:v("phone"),date:v("date"),note:v("note"),price:v("price"),extras,platter:false,items:[]};
+  if(edit)o.call=o.status==="prete";
+  own.add(id);await save(id,o);edit=null;view="list";query="";day=o.date;if(place&&place!==at){place=at;savePlace();placeMenu()}
+  render();say("Commande n° "+o.num+" enregistrée pour le "+nice(o.date));scrollTo(0,0)
+ }catch(x){btn.disabled=false;err("#err","Enregistrement impossible. Vérifiez la connexion et réessayez.")}});
+
+placeMenu();render();
+(async()=>{
+ try{db=await window.claude?.use("db")}catch(e){}
+ if(!db){ready=true;say("Mode essai : les commandes ne sont pas enregistrées.",true);render();return}
+ const t=setTimeout(()=>say("Les commandes ne sont pas encore accessibles. Vérifiez la connexion.",true),10000);
+ db.collection("commandes").onSnapshot(s=>{
+  orders=s.docs.map(d=>({...d.data(),id:d.id}));
+  if(!s.metadata.fromCache){clearTimeout(t);if(!ready){ready=true;say("")}watchNew()}
+  if(view==="list")redraw();else if(view==="form")hints();else clist()
+ },()=>{clearTimeout(t);say("Impossible de lire les commandes. Rechargez la page.",true)});
+ db.doc("meta/reglages").onSnapshot(s=>{if(!s.metadata.fromCache)setOk=true;if(s.exists)settings={max:s.data().max||5,markets:[...(s.data().markets||[])]};placeMenu();if(view==="prods")mlist()},()=>say("Impossible de lire les réglages.",true));
+})();
+</script>
+</body></html>
